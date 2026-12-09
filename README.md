@@ -2,6 +2,12 @@
 
 A zero-dependency, single-file HTML/CSS/JavaScript web application ([`index.html`](index.html)) that combines a **Simple & Scientific Calculator** with practical everyday tools: a **Freelance Invoice & Tax Quote** calculator, a **Team Lunch Bill & Tip Splitter**, and a **Mathematical Graphs** visual reference.
 
+## Screenshots
+
+| Simple Calculator | Scientific Calculator |
+| :---: | :---: |
+| ![Simple Calculator](screenshots/calculator-simple.png) | ![Scientific Calculator](screenshots/calculator-scientific.png) |
+
 ## Features
 
 The application is organized into four top-level tabs: **Invoice Quote**, **Bill Split**, **Calculator**, and **Graphs**.
@@ -63,8 +69,11 @@ No build tools, package managers, or server setup are required.
 
 ```text
 .
-├── index.html   # Complete UI, styles, SVG graphs, and application logic
-└── README.md    # Project documentation
+├── index.html                        # Complete UI, styles, SVG graphs, and application logic
+├── README.md                         # Project documentation
+└── screenshots/
+    ├── calculator-simple.png         # Simple Calculator view
+    └── calculator-scientific.png     # Scientific Calculator view
 ```
 
 - **Local Storage**: Saved entries remain strictly in your browser using `localStorage` keys `freelance-quotes-v1`, `team-lunch-splits-v1`, and `day6-calculator-history-v1` (up to 20 entries per tool).

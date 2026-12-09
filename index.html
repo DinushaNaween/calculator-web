@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Lunch Bill &amp; Tip Splitter</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --btn-bg: #f8fafc;
+      --btn-hover: #e2e8f0;
+      --op-bg: #e0e7ff;
+      --op-text: #3730a3;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --error-border: #dc2626;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 400px;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: max-width 0.2s ease;
+    }
+
+    .app-shell.wide-mode {
+      max-width: 720px;
+    }
+
+    .calculator {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .calc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .calc-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      min-height: 44px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 8px 4px;
+    }
+
+    .mode-tab:hover {
+      background: rgba(255, 255, 255, 0.6);
+      color: var(--text);
+    }
+
+    .mode-tab[aria-selected="true"] {
+      background: var(--card);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .display {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: right;
+      margin-bottom: 16px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    .display-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .angle-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-radius: 6px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    .expression {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      min-height: 1.2em;
+      word-break: break-all;
+      margin-left: auto;
+    }
+
+    .result {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      word-break: break-all;
+    }
+
+
+      .calc-subtabs {
+        grid-template-columns: repeat(2, 1fr);
+        margin-bottom: 12px;
+      }
+
+      .sci-toggle-btn {
+        min-height: 44px;
+        padding: 0 12px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        background: var(--btn-bg);
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+
+      .sci-toggle-btn[aria-pressed="true"] {
+        background: var(--op-bg);
+        color: var(--op-text);
+        border-color: #c7d2fe;
+      }
+
+      .sci-keys {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .sci-keys[hidden] {
+        display: none;
+      }
+
+      .sci-keys button {
+        min-height: 44px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .sci-keys button.sci-angle {
+        background: #e0f2fe;
+        color: #0369a1;
+        border-color: #bae6fd;
+      }
+
+      .sci-keys button.sci-angle:hover {
+        background: #bae6fd;
+      }
+
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      button {
+        min-height: 52px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--btn-bg);
+        color: var(--text);
+        font-size: 1.125rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.05s ease;
+      }
+
+      button:hover {
+        background: var(--btn-hover);
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+
+      button.operator {
+        background: var(--op-bg);
+        color: var(--op-text);
+        border-color: #c7d2fe;
+      }
+
+      button.operator:hover {
+        background: #c7d2fe;
+      }
+
+      button.clear {
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border-color: #fecaca;
+      }
+
+      button.clear:hover {
+        background: #fecaca;
+      }
+
+      button.equals {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+      }
+
+      button.equals:hover {
+        background: var(--accent-hover);
+      }
+
+      button.span-two {
+        grid-column: span 2;
+      }
+
+      /* Bill & Tip Splitter */
+      .splitter-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .input-wrap {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--btn-bg);
+        min-height: 44px;
+        padding: 0 12px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .input-wrap:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        background: var(--card);
+      }
+
+      .input-wrap.has-error {
+        border-color: var(--error-border);
+        background: #fffafa;
+      }
+
+      .input-affix {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--muted);
+        user-select: none;
+      }
+
+      .field-input {
+        width: 100%;
+        min-height: 44px;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 600;
+        padding: 8px 6px;
+        outline: none;
+        min-width: 0;
+      }
+
+      .field-input::placeholder {
+        color: #94a3b8;
+        font-weight: 500;
+      }
+
+      .tip-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .tip-btn {
+        min-height: 44px;
+        font-size: 0.95rem;
+        padding: 8px 4px;
+      }
+
+      .tip-btn.is-active {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+      }
+
+      .tip-btn.is-active:hover {
+        background: var(--accent-hover);
+      }
+
+      .stepper {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .stepper-btn {
+        min-width: 44px;
+        min-height: 44px;
+        flex-shrink: 0;
+        font-size: 1.25rem;
+        line-height: 1;
+      }
+
+      .stepper .input-wrap {
+        flex: 1;
+        padding: 0 8px;
+      }
+
+      .stepper .field-input {
+        text-align: center;
+      }
+
+      .field-error {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--danger-text);
+        background: var(--danger-bg);
+        border-radius: 8px;
+        padding: 8px 10px;
+        line-height: 1.35;
+      }
+
+      .field-error[hidden] {
+        display: none;
+      }
+
+      .summary-card {
+        background: #0f172a;
+        color: #f8fafc;
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .summary-primary {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .summary-label {
+        font-size: 0.85rem;
+        color: #cbd5e1;
+        font-weight: 500;
+      }
+
+      .summary-per-person {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.15;
+        text-align: right;
+        word-break: break-word;
+      }
+
+      .summary-divider {
+        height: 1px;
+        background: rgba(148, 163, 184, 0.25);
+      }
+
+      .summary-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .summary-metric {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .summary-metric-value {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #f8fafc;
+        word-break: break-word;
+      }
+
+      .save-btn {
+        width: 100%;
+        min-height: 44px;
+        font-size: 1rem;
+      }
+
+      .history-card {
+        width: 100%;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .history-card[hidden] {
+        display: none;
+      }
+
+      .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .history-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .clear-history-btn {
+        min-height: 44px;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border-color: #fecaca;
+      }
+
+      .clear-history-btn:hover {
+        background: #fecaca;
+      }
+
+      .clear-history-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .history-empty {
+        font-size: 0.9rem;
+        color: var(--muted);
+        text-align: center;
+        padding: 12px 0;
+      }
+
+      .history-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .history-item {
+        border: 1px solid var(--border);
+        background: var(--btn-bg);
+        border-radius: 10px;
+        padding: 10px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .history-item-main {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .history-item-meta {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text);
+        word-break: break-word;
+      }
+
+      .history-item-time {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .history-item-per-person {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--accent);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .history-item-btn {
+        width: 100%;
+        min-height: 44px;
+        text-align: left;
+        font-size: inherit;
+        font-weight: inherit;
+      }
+
+      .history-item-btn:hover {
+        background: var(--btn-hover);
+      }
+
+      /* Freelance Invoice & Tax Calculator */
+      .billing-toggle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: var(--bg);
+        padding: 4px;
+        border-radius: 10px;
+      }
+
+      .billing-btn {
+        min-height: 44px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-weight: 600;
+        padding: 8px 6px;
+      }
+
+      .billing-btn:hover {
+        background: rgba(255, 255, 255, 0.6);
+        color: var(--text);
+      }
+
+      .billing-btn[aria-pressed="true"] {
+        background: var(--card);
+        color: var(--accent);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+      }
+
+      .two-col-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .two-col-grid .field-group {
+        min-width: 0;
+      }
+
+      .summary-line {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 0.9rem;
+      }
+
+      .summary-line-value {
+        font-weight: 600;
+        color: #f8fafc;
+      }
+
+      .summary-line-value.is-discount {
+        color: #6ee7b7;
+      }
+
+      .summary-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .secondary-btn {
+        min-height: 44px;
+        font-size: 0.92rem;
+        background: var(--btn-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .secondary-btn:hover {
+        background: var(--btn-hover);
+      }
+
+      .secondary-btn.is-copied {
+        background: #dcfce7;
+        color: #166534;
+        border-color: #86efac;
+      }
+
+      /* Mathematical Graphs View */
+      .graphs-intro {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin-bottom: 14px;
+        line-height: 1.45;
+      }
+
+      .graphs-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 600px) {
+        .graphs-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .graph-card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--btn-bg);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .graph-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .graph-card-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .graph-equation {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--op-text);
+        background: var(--op-bg);
+        padding: 3px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+
+      .graph-svg-wrap {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 6px;
+      }
+
+      .graph-svg-wrap svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .graph-desc {
+        font-size: 0.83rem;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .graph-example {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <main class="calculator" aria-label="Freelance Invoice Calculator, Bill Splitter, and Standard Calculator">
+      <div class="calc-header">
+        <span class="calc-title" id="app-mode-title">Invoice &amp; Tax Quote</span>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="App Mode">
+        <button type="button" class="mode-tab" id="tab-invoice" role="tab" aria-selected="true"
+          aria-controls="invoice-panel" data-mode="invoice">Invoice Quote</button>
+        <button type="button" class="mode-tab" id="tab-splitter" role="tab" aria-selected="false"
+          aria-controls="splitter-panel" data-mode="splitter">Bill Split</button>
+        <button type="button" class="mode-tab" id="tab-calculator" role="tab" aria-selected="false"
+          aria-controls="calculator-panel" data-mode="calculator">Calculator</button>
+        <button type="button" class="mode-tab" id="tab-graphs" role="tab" aria-selected="false"
+          aria-controls="graphs-panel" data-mode="graphs">Graphs</button>
+      </div>
+
+      <section id="invoice-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-invoice">
+        <form class="splitter-form" id="invoice-form" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="quote-client">Client or Project Name (Optional)</label>
+            <div class="input-wrap">
+              <input type="text" id="quote-client" class="field-input" placeholder="e.g., Oak Street Bakery Menu"
+                maxlength="80" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" id="billing-mode-label">Billing Mode</span>
+            <div class="billing-toggle" role="group" aria-labelledby="billing-mode-label">
+              <button type="button" class="billing-btn" id="mode-hourly-btn" data-billing="hourly"
+                aria-pressed="true">Hourly</button>
+              <button type="button" class="billing-btn" id="mode-fixed-btn" data-billing="fixed"
+                aria-pressed="false">Fixed Fee</button>
+            </div>
+          </div>
+
+          <div class="two-col-grid" id="hourly-fields">
+            <div class="field-group">
+              <label class="field-label" for="quote-hours">Hours</label>
+              <div class="input-wrap" id="hours-wrap">
+                <input type="number" id="quote-hours" class="field-input" inputmode="decimal" step="0.5" min="0"
+                  placeholder="0" aria-describedby="invoice-fee-error" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="quote-rate">Hourly Rate</label>
+              <div class="input-wrap" id="rate-wrap">
+                <span class="input-affix" aria-hidden="true">$</span>
+                <input type="number" id="quote-rate" class="field-input" inputmode="decimal" step="0.01" min="0"
+                  placeholder="0.00" aria-describedby="invoice-fee-error" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group" id="fixed-fields" hidden>
+            <label class="field-label" for="quote-fixed-fee">Fixed Project Fee</label>
+            <div class="input-wrap" id="fixed-wrap">
+              <span class="input-affix" aria-hidden="true">$</span>
+              <input type="number" id="quote-fixed-fee" class="field-input" inputmode="decimal" step="0.01" min="0"
+                placeholder="0.00" aria-describedby="invoice-fee-error" />
+            </div>
+          </div>
+          <div class="field-error" id="invoice-fee-error" role="alert" hidden></div>
+
+          <div class="two-col-grid">
+            <div class="field-group">
+              <label class="field-label" for="quote-discount">Discount %</label>
+              <div class="input-wrap" id="discount-wrap">
+                <input type="number" id="quote-discount" class="field-input" inputmode="decimal" step="0.5" min="0"
+                  max="100" value="0" aria-describedby="invoice-rates-error" />
+                <span class="input-affix" aria-hidden="true">%</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="quote-tax">Tax Rate %</label>
+              <div class="input-wrap" id="tax-wrap">
+                <input type="number" id="quote-tax" class="field-input" inputmode="decimal" step="0.1" min="0" max="50"
+                  value="8.5" aria-describedby="invoice-rates-error" />
+                <span class="input-affix" aria-hidden="true">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="field-error" id="invoice-rates-error" role="alert" hidden></div>
+
+          <div class="summary-card" aria-live="polite">
+            <div class="summary-line">
+              <span class="summary-label">Subtotal</span>
+              <span class="summary-line-value" id="invoice-subtotal">$0.00</span>
+            </div>
+            <div class="summary-line">
+              <span class="summary-label">Discount</span>
+              <span class="summary-line-value is-discount" id="invoice-discount">-$0.00</span>
+            </div>
+            <div class="summary-line">
+              <span class="summary-label">Tax</span>
+              <span class="summary-line-value" id="invoice-tax">$0.00</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-primary">
+              <span class="summary-label">Final Invoice Total</span>
+              <span class="summary-per-person" id="invoice-total">$0.00</span>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="secondary-btn" id="copy-summary-btn">Copy Summary</button>
+            <button type="submit" class="equals save-btn" id="save-quote-btn">Save Quote</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="splitter-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-splitter" hidden>
+        <form class="splitter-form" id="splitter-form" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="bill-subtotal">Bill Subtotal</label>
+            <div class="input-wrap" id="bill-wrap">
+              <span class="input-affix" aria-hidden="true">$</span>
+              <input type="number" id="bill-subtotal" class="field-input" inputmode="decimal" step="0.01" min="0.01"
+                placeholder="0.00" aria-describedby="bill-error" />
+            </div>
+            <div class="field-error" id="bill-error" role="alert" hidden></div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" id="tip-group-label">Tip Percentage</span>
+            <div class="tip-grid" role="group" aria-labelledby="tip-group-label">
+              <button type="button" class="tip-btn" data-tip="10">10%</button>
+              <button type="button" class="tip-btn is-active" data-tip="15">15%</button>
+              <button type="button" class="tip-btn" data-tip="18">18%</button>
+              <button type="button" class="tip-btn" data-tip="20">20%</button>
+            </div>
+            <div class="input-wrap" id="tip-wrap">
+              <input type="number" id="custom-tip" class="field-input" inputmode="decimal" step="0.5" min="0" value="15"
+                aria-label="Custom tip percentage" aria-describedby="tip-error" />
+              <span class="input-affix" aria-hidden="true">%</span>
+            </div>
+            <div class="field-error" id="tip-error" role="alert" hidden></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="people-count">Number of People</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" id="people-minus"
+                aria-label="Decrease number of people">−</button>
+              <div class="input-wrap" id="people-wrap">
+                <input type="number" id="people-count" class="field-input" inputmode="numeric" step="1" min="1"
+                  value="1" aria-describedby="people-error" />
+              </div>
+              <button type="button" class="stepper-btn" id="people-plus"
+                aria-label="Increase number of people">+</button>
+            </div>
+            <div class="field-error" id="people-error" role="alert" hidden></div>
+          </div>
+
+          <div class="summary-card" aria-live="polite">
+            <div class="summary-primary">
+              <span class="summary-label">Amount Per Person</span>
+              <span class="summary-per-person" id="output-per-person">$0.00</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row">
+              <div class="summary-metric">
+                <span class="summary-label">Tip Amount</span>
+                <span class="summary-metric-value" id="output-tip">$0.00</span>
+              </div>
+              <div class="summary-metric">
+                <span class="summary-label">Total Bill</span>
+                <span class="summary-metric-value" id="output-total">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="equals save-btn" id="save-split-btn">Save Split</button>
+        </form>
+      </section>
+
+      <section id="calculator-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-calculator" hidden>
+        <div class="display" aria-live="polite">
+          <div class="display-meta">
+            <span class="angle-badge" id="angle-badge" hidden>DEG</span>
+            <div class="expression" id="expression"></div>
+          </div>
+          <div class="result" id="result">0</div>
+        </div>
+
+        <div class="mode-tabs calc-subtabs" role="tablist" aria-label="Calculator Type">
+          <button type="button" class="mode-tab" id="subtab-simple" role="tab" aria-selected="true"
+            data-calc-view="simple">Simple</button>
+          <button type="button" class="mode-tab" id="subtab-scientific" role="tab" aria-selected="false"
+            aria-controls="sci-keys" data-calc-view="scientific">Scientific</button>
+        </div>
+
+        <div class="sci-keys" id="sci-keys" hidden>
+              <button type="button" data-fn="sin">sin</button>
+              <button type="button" data-fn="cos">cos</button>
+              <button type="button" data-fn="tan">tan</button>
+              <button type="button" class="sci-angle" id="sci-angle-btn" data-action="toggle-angle">DEG</button>
+
+              <button type="button" data-fn="log">log</button>
+              <button type="button" data-fn="ln">ln</button>
+              <button type="button" data-fn="sqrt">√x</button>
+              <button type="button" data-fn="sq">x²</button>
+
+              <button type="button" class="operator" data-operator="^">xʸ</button>
+              <button type="button" data-fn="inv">1/x</button>
+              <button type="button" data-fn="pct">%</button>
+              <button type="button" data-fn="neg">±</button>
+
+              <button type="button" data-const="pi">π</button>
+              <button type="button" data-const="e">e</button>
+              <button type="button" data-fn="pow10">10ˣ</button>
+              <button type="button" data-fn="abs">|x|</button>
+            </div>
+
+            <div class="keys">
+              <button type="button" class="clear span-two" data-action="clear">AC</button>
+              <button type="button" data-action="backspace" aria-label="Backspace">⌫</button>
+              <button type="button" class="operator" data-operator="/">÷</button>
+
+              <button type="button" data-digit="7">7</button>
+              <button type="button" data-digit="8">8</button>
+              <button type="button" data-digit="9">9</button>
+              <button type="button" class="operator" data-operator="*">×</button>
+
+              <button type="button" data-digit="4">4</button>
+              <button type="button" data-digit="5">5</button>
+              <button type="button" data-digit="6">6</button>
+              <button type="button" class="operator" data-operator="-">−</button>
+
+              <button type="button" data-digit="1">1</button>
+              <button type="button" data-digit="2">2</button>
+              <button type="button" data-digit="3">3</button>
+              <button type="button" class="operator" data-operator="+">+</button>
+
+              <button type="button" class="span-two" data-digit="0">0</button>
+              <button type="button" data-digit=".">.</button>
+              <button type="button" class="equals" data-action="equals">=</button>
+            </div>
+      </section>
+
+      <section id="graphs-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-graphs" hidden>
+        <p class="graphs-intro">
+          Explore the 4 main types of simple mathematical graphs, their equations, and how each curve behaves.
+        </p>
+
+        <div class="graphs-grid">
+          <article class="graph-card">
+            <div class="graph-card-header">
+              <h2 class="graph-card-title">Linear Graph</h2>
+              <span class="graph-equation">y = mx + b</span>
+            </div>
+            <div class="graph-svg-wrap">
+              <svg viewBox="0 0 240 140" role="img" aria-label="Linear graph showing a straight line y = 2x + 1">
+                <g stroke="#e2e8f0" stroke-width="1">
+                  <line x1="60" y1="10" x2="60" y2="130" />
+                  <line x1="180" y1="10" x2="180" y2="130" />
+                  <line x1="15" y1="40" x2="225" y2="40" />
+                  <line x1="15" y1="110" x2="225" y2="110" />
+                </g>
+                <line x1="15" y1="75" x2="225" y2="75" stroke="#94a3b8" stroke-width="1.5" />
+                <line x1="120" y1="10" x2="120" y2="130" stroke="#94a3b8" stroke-width="1.5" />
+                <line x1="50" y1="128" x2="175" y2="12" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                <circle cx="120" cy="63" r="4" fill="#2563eb" />
+                <text x="214" y="70" font-size="10" fill="#64748b">x</text>
+                <text x="125" y="18" font-size="10" fill="#64748b">y</text>
+              </svg>
+            </div>
+            <p class="graph-desc">A straight line with a constant rate of change (slope <strong>m</strong>) crossing the y-axis at <strong>b</strong>.</p>
+            <p class="graph-example">Example: y = 2x + 1</p>
+          </article>
+
+          <article class="graph-card">
+            <div class="graph-card-header">
+              <h2 class="graph-card-title">Quadratic Graph</h2>
+              <span class="graph-equation">y = ax² + bx + c</span>
+            </div>
+            <div class="graph-svg-wrap">
+              <svg viewBox="0 0 240 140" role="img" aria-label="Quadratic parabola graph y = x squared minus 2">
+                <g stroke="#e2e8f0" stroke-width="1">
+                  <line x1="60" y1="10" x2="60" y2="130" />
+                  <line x1="180" y1="10" x2="180" y2="130" />
+                  <line x1="15" y1="40" x2="225" y2="40" />
+                  <line x1="15" y1="110" x2="225" y2="110" />
+                </g>
+                <line x1="15" y1="75" x2="225" y2="75" stroke="#94a3b8" stroke-width="1.5" />
+                <line x1="120" y1="10" x2="120" y2="130" stroke="#94a3b8" stroke-width="1.5" />
+                <path d="M 55 15 Q 120 195 185 15" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" />
+                <circle cx="120" cy="105" r="4" fill="#7c3aed" />
+                <text x="214" y="70" font-size="10" fill="#64748b">x</text>
+                <text x="125" y="18" font-size="10" fill="#64748b">y</text>
+              </svg>
+            </div>
+            <p class="graph-desc">A symmetric U-shaped parabola that bends around a single turning point called the <strong>vertex</strong>.</p>
+            <p class="graph-example">Example: y = x² − 2</p>
+          </article>
+
+          <article class="graph-card">
+            <div class="graph-card-header">
+              <h2 class="graph-card-title">Exponential Graph</h2>
+              <span class="graph-equation">y = a · bˣ</span>
+            </div>
+            <div class="graph-svg-wrap">
+              <svg viewBox="0 0 240 140" role="img" aria-label="Exponential growth graph y = 2 to the power of x">
+                <g stroke="#e2e8f0" stroke-width="1">
+                  <line x1="60" y1="10" x2="60" y2="130" />
+                  <line x1="180" y1="10" x2="180" y2="130" />
+                  <line x1="15" y1="40" x2="225" y2="40" />
+                  <line x1="15" y1="110" x2="225" y2="110" />
+                </g>
+                <line x1="15" y1="115" x2="225" y2="115" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />
+                <line x1="120" y1="10" x2="120" y2="130" stroke="#94a3b8" stroke-width="1.5" />
+                <path d="M 22 114 C 85 113 125 104 178 14" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" />
+                <circle cx="120" cy="96" r="4" fill="#059669" />
+                <text x="214" y="110" font-size="10" fill="#64748b">x</text>
+                <text x="125" y="18" font-size="10" fill="#64748b">y</text>
+              </svg>
+            </div>
+            <p class="graph-desc">Starts slowly near the x-axis (asymptote) and then grows rapidly as <strong>x</strong> increases.</p>
+            <p class="graph-example">Example: y = 2ˣ</p>
+          </article>
+
+          <article class="graph-card">
+            <div class="graph-card-header">
+              <h2 class="graph-card-title">Trigonometric Graph</h2>
+              <span class="graph-equation">y = sin(x)</span>
+            </div>
+            <div class="graph-svg-wrap">
+              <svg viewBox="0 0 240 140" role="img" aria-label="Sine wave graph oscillating between 1 and minus 1">
+                <g stroke="#e2e8f0" stroke-width="1">
+                  <line x1="60" y1="10" x2="60" y2="130" />
+                  <line x1="180" y1="10" x2="180" y2="130" />
+                  <line x1="15" y1="33" x2="225" y2="33" />
+                  <line x1="15" y1="117" x2="225" y2="117" />
+                </g>
+                <line x1="15" y1="75" x2="225" y2="75" stroke="#94a3b8" stroke-width="1.5" />
+                <line x1="120" y1="10" x2="120" y2="130" stroke="#94a3b8" stroke-width="1.5" />
+                <path d="M 20 75 C 45 20 70 20 95 75 C 120 130 145 130 170 75 C 195 20 212 20 225 75" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+                <text x="214" y="70" font-size="10" fill="#64748b">x</text>
+                <text x="125" y="18" font-size="10" fill="#64748b">y</text>
+              </svg>
+            </div>
+            <p class="graph-desc">A smooth, repeating wave that oscillates between <strong>+1</strong> and <strong>−1</strong>, modeling cycles and sound.</p>
+            <p class="graph-example">Example: y = sin(x)</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <section class="history-card" id="quotes-card" aria-label="Recent Quotes">
+      <div class="history-header">
+        <h2 class="history-title">Recent Quotes</h2>
+        <button type="button" class="clear-history-btn" id="clear-quotes-btn">Clear Quotes</button>
+      </div>
+      <p class="history-empty" id="quotes-empty">No saved quotes yet.</p>
+      <ul class="history-list" id="quotes-list"></ul>
+    </section>
+
+    <section class="history-card" id="history-card" aria-label="Recent Splits" hidden>
+      <div class="history-header">
+        <h2 class="history-title">Recent Splits</h2>
+        <button type="button" class="clear-history-btn" id="clear-history-btn">Clear History</button>
+      </div>
+      <p class="history-empty" id="history-empty">No saved splits yet.</p>
+      <ul class="history-list" id="history-list"></ul>
+    </section>
+
+    <section class="history-card" id="calc-history-card" aria-label="Recent Calculations" hidden>
+      <div class="history-header">
+        <h2 class="history-title">Recent Calculations</h2>
+        <button type="button" class="clear-history-btn" id="clear-calc-history-btn">Clear History</button>
+      </div>
+      <p class="history-empty" id="calc-history-empty">No recent calculations yet.</p>
+      <ul class="history-list" id="calc-history-list"></ul>
+    </section>
+  </div>
+
+  <script>
+    const expressionEl = document.getElementById("expression");
+    const resultEl = document.getElementById("result");
+    const keysEl = document.querySelector(".keys");
+    const sciKeysEl = document.getElementById("sci-keys");
+    const calcSubtabs = document.querySelectorAll("[data-calc-view]");
+    const sciAngleBtn = document.getElementById("sci-angle-btn");
+    const angleBadge = document.getElementById("angle-badge");
+    const calcHistoryList = document.getElementById("calc-history-list");
+    const calcHistoryEmpty = document.getElementById("calc-history-empty");
+    const clearCalcHistoryBtn = document.getElementById("clear-calc-history-btn");
+
+    const CALC_STORAGE_KEY = "day6-calculator-history-v1";
+    const MAX_CALC_HISTORY = 20;
+    const CALC_SYMBOL_MAP = { "+": "+", "-": "−", "*": "×", "/": "÷", "^": "^" };
+
+    let currentInput = "0";
+    let previousInput = "";
+    let pendingOperator = null;
+    let shouldResetScreen = false;
+    let angleMode = "DEG";
+
+    function loadCalcHistory() {
+      try {
+        const raw = localStorage.getItem(CALC_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCalcHistory(items) {
+      try {
+        localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(items));
+      } catch {
+        // Ignore storage quota or private browsing errors
+      }
+    }
+
+    function addCalcHistoryEntry(expression, result) {
+      const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      const next = [{ expression, result, time }, ...loadCalcHistory()].slice(0, MAX_CALC_HISTORY);
+      saveCalcHistory(next);
+      renderCalcHistory();
+    }
+
+    function renderCalcHistory() {
+      const items = loadCalcHistory();
+      calcHistoryList.textContent = "";
+
+      const hasItems = items.length > 0;
+      calcHistoryEmpty.hidden = hasItems;
+      clearCalcHistoryBtn.disabled = !hasItems;
+
+      items.forEach((item) => {
+        const li = document.createElement("li");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-item history-item-btn";
+        btn.setAttribute("aria-label", `Use result ${item.result} from ${item.expression}`);
+
+        const main = document.createElement("div");
+        main.className = "history-item-main";
+
+        const expr = document.createElement("span");
+        expr.className = "history-item-meta";
+        expr.textContent = item.expression;
+
+        const time = document.createElement("span");
+        time.className = "history-item-time";
+        time.textContent = item.time || "";
+
+        main.appendChild(expr);
+        main.appendChild(time);
+
+        const resEl = document.createElement("span");
+        resEl.className = "history-item-per-person";
+        resEl.textContent = item.result;
+
+        btn.appendChild(main);
+        btn.appendChild(resEl);
+        btn.addEventListener("click", () => {
+          currentInput = String(item.result);
+          previousInput = "";
+          pendingOperator = null;
+          shouldResetScreen = true;
+          updateDisplay();
+        });
+
+        li.appendChild(btn);
+        calcHistoryList.appendChild(li);
+      });
+    }
+
+    clearCalcHistoryBtn.addEventListener("click", () => {
+      try {
+        localStorage.removeItem(CALC_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      renderCalcHistory();
+    });
+
+    function updateDisplay() {
+      resultEl.textContent = currentInput;
+      if (pendingOperator && previousInput !== "") {
+        expressionEl.textContent = `${previousInput} ${CALC_SYMBOL_MAP[pendingOperator]}`;
+      } else {
+        expressionEl.textContent = "";
+      }
+    }
+
+    function appendDigit(digit) {
+      if (currentInput === "Error") {
+        currentInput = "0";
+      }
+      if (shouldResetScreen) {
+        currentInput = digit === "." ? "0." : digit;
+        shouldResetScreen = false;
+        updateDisplay();
+        return;
+      }
+      if (digit === "." && currentInput.includes(".")) {
+        return;
+      }
+      if (currentInput === "0" && digit !== ".") {
+        currentInput = digit;
+      } else {
+        currentInput += digit;
+      }
+      updateDisplay();
+    }
+
+    function chooseOperator(operator) {
+      if (currentInput === "Error") return;
+      if (pendingOperator !== null && !shouldResetScreen) {
+        compute();
+      }
+      previousInput = currentInput;
+      pendingOperator = operator;
+      shouldResetScreen = true;
+      updateDisplay();
+    }
+
+    function formatCalcNumber(num) {
+      if (!Number.isFinite(num)) return null;
+      const rounded = Math.round(num * 1e10) / 1e10;
+      return String(Object.is(rounded, -0) ? 0 : rounded);
+    }
+
+    function setCalcError() {
+      currentInput = "Error";
+      previousInput = "";
+      pendingOperator = null;
+      shouldResetScreen = true;
+      updateDisplay();
+    }
+
+    function compute() {
+      if (pendingOperator === null || previousInput === "") return;
+
+      const prev = parseFloat(previousInput);
+      const curr = parseFloat(currentInput);
+
+      if (Number.isNaN(prev) || Number.isNaN(curr)) return;
+
+      let answer;
+      switch (pendingOperator) {
+        case "+":
+          answer = prev + curr;
+          break;
+        case "-":
+          answer = prev - curr;
+          break;
+        case "*":
+          answer = prev * curr;
+          break;
+        case "/":
+          if (curr === 0) {
+            setCalcError();
+            return;
+          }
+          answer = prev / curr;
+          break;
+        case "^":
+          answer = Math.pow(prev, curr);
+          break;
+        default:
+          return;
+      }
+
+      const formatted = formatCalcNumber(answer);
+      if (formatted === null) {
+        setCalcError();
+        return;
+      }
+
+      const expressionText = `${previousInput} ${CALC_SYMBOL_MAP[pendingOperator]} ${currentInput}`;
+
+      currentInput = formatted;
+      previousInput = "";
+      pendingOperator = null;
+      shouldResetScreen = true;
+      updateDisplay();
+      addCalcHistoryEntry(expressionText, currentInput);
+    }
+
+    function applyUnaryFn(fn) {
+      if (currentInput === "Error") return;
+      const val = parseFloat(currentInput);
+      if (Number.isNaN(val)) return;
+
+      const rad = angleMode === "DEG" ? (val * Math.PI) / 180 : val;
+      const unitSuffix = angleMode === "DEG" ? "°" : " rad";
+      let answer;
+      let exprLabel;
+
+      switch (fn) {
+        case "sqrt":
+          if (val < 0) {
+            setCalcError();
+            return;
+          }
+          answer = Math.sqrt(val);
+          exprLabel = `√(${currentInput})`;
+          break;
+        case "sq":
+          answer = val * val;
+          exprLabel = `(${currentInput})²`;
+          break;
+        case "inv":
+          if (val === 0) {
+            setCalcError();
+            return;
+          }
+          answer = 1 / val;
+          exprLabel = `1/(${currentInput})`;
+          break;
+        case "pct":
+          answer = val / 100;
+          exprLabel = `${currentInput}%`;
+          break;
+        case "neg":
+          answer = -val;
+          exprLabel = "";
+          break;
+        case "sin":
+          answer = Math.sin(rad);
+          exprLabel = `sin(${currentInput}${unitSuffix})`;
+          break;
+        case "cos":
+          answer = Math.cos(rad);
+          exprLabel = `cos(${currentInput}${unitSuffix})`;
+          break;
+        case "tan":
+          if (angleMode === "DEG" && Math.abs(val % 180) === 90) {
+            setCalcError();
+            return;
+          }
+          answer = Math.tan(rad);
+          exprLabel = `tan(${currentInput}${unitSuffix})`;
+          break;
+        case "log":
+          if (val <= 0) {
+            setCalcError();
+            return;
+          }
+          answer = Math.log10(val);
+          exprLabel = `log(${currentInput})`;
+          break;
+        case "ln":
+          if (val <= 0) {
+            setCalcError();
+            return;
+          }
+          answer = Math.log(val);
+          exprLabel = `ln(${currentInput})`;
+          break;
+        case "pow10":
+          answer = Math.pow(10, val);
+          exprLabel = `10^(${currentInput})`;
+          break;
+        case "abs":
+          answer = Math.abs(val);
+          exprLabel = `|${currentInput}|`;
+          break;
+        default:
+          return;
+      }
+
+      const formatted = formatCalcNumber(answer);
+      if (formatted === null) {
+        setCalcError();
+        return;
+      }
+
+      currentInput = formatted;
+      shouldResetScreen = fn !== "neg";
+      updateDisplay();
+      if (exprLabel) {
+        addCalcHistoryEntry(exprLabel, currentInput);
+      }
+    }
+
+    function insertConstant(constName) {
+      const value = constName === "pi" ? Math.PI : Math.E;
+      currentInput = formatCalcNumber(value);
+      shouldResetScreen = true;
+      updateDisplay();
+    }
+
+    function toggleAngleMode() {
+      angleMode = angleMode === "DEG" ? "RAD" : "DEG";
+      sciAngleBtn.textContent = angleMode;
+      angleBadge.textContent = angleMode;
+    }
+
+    function setCalcView(view) {
+        const isScientific = view === "scientific";
+        calcSubtabs.forEach((tab) => {
+          tab.setAttribute("aria-selected", String(tab.dataset.calcView === view));
+        });
+        sciKeysEl.hidden = !isScientific;
+        angleBadge.hidden = !isScientific;
+      }
+
+      calcSubtabs.forEach((tab) => {
+        tab.addEventListener("click", () => setCalcView(tab.dataset.calcView));
+      });
+
+      sciKeysEl.addEventListener("click", (event) => {
+        const btn = event.target.closest("button");
+        if (!btn) return;
+
+        if (btn.dataset.fn !== undefined) {
+          applyUnaryFn(btn.dataset.fn);
+        } else if (btn.dataset.operator !== undefined) {
+          chooseOperator(btn.dataset.operator);
+        } else if (btn.dataset.const !== undefined) {
+          insertConstant(btn.dataset.const);
+        } else if (btn.dataset.action === "toggle-angle") {
+          toggleAngleMode();
+        }
+      });
+
+      function clearAll() {
+        currentInput = "0";
+        previousInput = "";
+        pendingOperator = null;
+        shouldResetScreen = false;
+        updateDisplay();
+      }
+
+      function backspace() {
+        if (shouldResetScreen || currentInput === "Error") {
+          clearAll();
+          return;
+        }
+        currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : "0";
+        updateDisplay();
+      }
+
+      keysEl.addEventListener("click", (event) => {
+        const btn = event.target.closest("button");
+        if (!btn) return;
+
+        if (btn.dataset.digit !== undefined) {
+          appendDigit(btn.dataset.digit);
+        } else if (btn.dataset.operator !== undefined) {
+          chooseOperator(btn.dataset.operator);
+        } else if (btn.dataset.action === "equals") {
+          compute();
+        } else if (btn.dataset.action === "clear") {
+          clearAll();
+        } else if (btn.dataset.action === "backspace") {
+          backspace();
+        }
+      });
+
+      let currentMode = "invoice";
+
+      document.addEventListener("keydown", (event) => {
+        if (currentMode !== "calculator") return;
+        if (event.target.closest("input, textarea, select")) return;
+
+        if ((event.key >= "0" && event.key <= "9") || event.key === ".") {
+          appendDigit(event.key);
+        } else if (["+", "-", "*", "/", "^"].includes(event.key)) {
+          chooseOperator(event.key);
+        } else if (event.key === "Enter" || event.key === "=") {
+          event.preventDefault();
+          compute();
+        } else if (event.key === "Backspace") {
+          backspace();
+        } else if (event.key === "Escape") {
+          clearAll();
+        }
+      });
+
+      updateDisplay();
+      renderCalcHistory();
+
+      // --- Mode Switcher ---
+      const appShell = document.querySelector(".app-shell");
+      const modeTabs = document.querySelectorAll("[data-mode]");
+      const invoicePanel = document.getElementById("invoice-panel");
+      const splitterPanel = document.getElementById("splitter-panel");
+      const calculatorPanel = document.getElementById("calculator-panel");
+      const graphsPanel = document.getElementById("graphs-panel");
+      const quotesCard = document.getElementById("quotes-card");
+      const historyCard = document.getElementById("history-card");
+      const calcHistoryCard = document.getElementById("calc-history-card");
+      const appModeTitle = document.getElementById("app-mode-title");
+
+      function setMode(mode) {
+        currentMode = mode;
+        const isInvoice = mode === "invoice";
+        const isSplitter = mode === "splitter";
+        const isCalculator = mode === "calculator";
+        const isGraphs = mode === "graphs";
+
+        modeTabs.forEach((tab) => {
+          tab.setAttribute("aria-selected", String(tab.dataset.mode === mode));
+        });
+
+        appShell.classList.toggle("wide-mode", isGraphs);
+
+        invoicePanel.hidden = !isInvoice;
+        quotesCard.hidden = !isInvoice;
+        splitterPanel.hidden = !isSplitter;
+        historyCard.hidden = !isSplitter;
+        calculatorPanel.hidden = !isCalculator;
+        calcHistoryCard.hidden = !isCalculator;
+        graphsPanel.hidden = !isGraphs;
+
+        if (isInvoice) {
+          appModeTitle.textContent = "Invoice & Tax Quote";
+        } else if (isSplitter) {
+          appModeTitle.textContent = "Team Lunch Splitter";
+        } else if (isGraphs) {
+          appModeTitle.textContent = "Mathematical Graphs";
+        } else {
+          appModeTitle.textContent = "Day 6 Calculator";
+        }
+      }
+
+      modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => setMode(tab.dataset.mode));
+      });
+
+      // --- Bill & Tip Splitter ---
+      const STORAGE_KEY = "team-lunch-splits-v1";
+      const currencyFormatter = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+
+      const splitterForm = document.getElementById("splitter-form");
+      const billInput = document.getElementById("bill-subtotal");
+      const billWrap = document.getElementById("bill-wrap");
+      const billError = document.getElementById("bill-error");
+
+      const tipButtons = document.querySelectorAll(".tip-btn");
+      const customTipInput = document.getElementById("custom-tip");
+      const tipWrap = document.getElementById("tip-wrap");
+      const tipError = document.getElementById("tip-error");
+
+      const peopleInput = document.getElementById("people-count");
+      const peopleWrap = document.getElementById("people-wrap");
+      const peopleError = document.getElementById("people-error");
+      const peopleMinusBtn = document.getElementById("people-minus");
+      const peoplePlusBtn = document.getElementById("people-plus");
+
+      const outputPerPerson = document.getElementById("output-per-person");
+      const outputTip = document.getElementById("output-tip");
+      const outputTotal = document.getElementById("output-total");
+
+      const historyList = document.getElementById("history-list");
+      const historyEmpty = document.getElementById("history-empty");
+      const clearHistoryBtn = document.getElementById("clear-history-btn");
+
+      const touched = { bill: false, tip: false, people: false };
+
+      function formatCurrency(value) {
+        if (!Number.isFinite(value)) return "$0.00";
+        return currencyFormatter.format(value);
+      }
+
+      function setFieldError(wrapEl, errorEl, message, showError) {
+        if (showError && message) {
+          wrapEl.classList.add("has-error");
+          errorEl.textContent = message;
+          errorEl.hidden = false;
+        } else {
+          wrapEl.classList.remove("has-error");
+          errorEl.textContent = "";
+          errorEl.hidden = true;
+        }
+      }
+
+      function syncTipButtons(tipValue) {
+        tipButtons.forEach((btn) => {
+          const matches = Number(btn.dataset.tip) === tipValue && customTipInput.value.trim() !== "";
+          btn.classList.toggle("is-active", matches);
+        });
+      }
+
+      function validateInputs() {
+        const rawBill = billInput.value.trim();
+        const bill = Number(rawBill);
+        let billMsg = "";
+        if (rawBill === "" || !Number.isFinite(bill) || bill <= 0) {
+          billMsg = "Please enter a bill amount greater than $0.";
+        }
+
+        const rawTip = customTipInput.value.trim();
+        const tipPercent = rawTip === "" ? 0 : Number(rawTip);
+        let tipMsg = "";
+        if (rawTip !== "" && (!Number.isFinite(tipPercent) || tipPercent < 0)) {
+          tipMsg = "Tip percentage must be 0% or more.";
+        }
+
+        const rawPeople = peopleInput.value.trim();
+        const people = Number(rawPeople);
+        let peopleMsg = "";
+        if (
+          rawPeople === "" ||
+          !Number.isFinite(people) ||
+          !Number.isInteger(people) ||
+          people < 1
+        ) {
+          peopleMsg = "Number of people must be at least 1.";
+        }
+
+        return {
+          isValid: !billMsg && !tipMsg && !peopleMsg,
+          bill,
+          tipPercent,
+          people,
+          errors: { billMsg, tipMsg, peopleMsg },
+        };
+      }
+
+      function updateSplitter() {
+        const state = validateInputs();
+
+        setFieldError(billWrap, billError, state.errors.billMsg, touched.bill);
+        setFieldError(tipWrap, tipError, state.errors.tipMsg, touched.tip);
+        setFieldError(peopleWrap, peopleError, state.errors.peopleMsg, touched.people);
+
+        if (!state.isValid) {
+          outputTip.textContent = "—";
+          outputTotal.textContent = "—";
+          outputPerPerson.textContent = "—";
+          return state;
+        }
+
+        const tipAmount = state.bill * (state.tipPercent / 100);
+        const totalBill = state.bill + tipAmount;
+        const perPerson = totalBill / state.people;
+
+        outputTip.textContent = formatCurrency(tipAmount);
+        outputTotal.textContent = formatCurrency(totalBill);
+        outputPerPerson.textContent = formatCurrency(perPerson);
+
+        return {
+          ...state,
+          tipAmount,
+          totalBill,
+          perPerson,
+        };
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory(items) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch {
+          // Ignore storage quota or private browsing errors
+        }
+      }
+
+      function renderHistory() {
+        const items = loadHistory();
+        historyList.textContent = "";
+
+        const hasItems = items.length > 0;
+        historyEmpty.hidden = hasItems;
+        clearHistoryBtn.disabled = !hasItems;
+
+        items.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "history-item";
+
+          const main = document.createElement("div");
+          main.className = "history-item-main";
+
+          const meta = document.createElement("span");
+          meta.className = "history-item-meta";
+          const peopleLabel = item.people === 1 ? "1 person" : `${item.people} people`;
+          meta.textContent = `${formatCurrency(item.bill)} bill · ${item.tipPercent}% tip · ${peopleLabel}`;
+
+          const time = document.createElement("span");
+          time.className = "history-item-time";
+          time.textContent = item.time;
+
+          main.appendChild(meta);
+          main.appendChild(time);
+
+          const perPerson = document.createElement("span");
+          perPerson.className = "history-item-per-person";
+          perPerson.textContent = `${formatCurrency(item.perPerson)}/ea`;
+
+          li.appendChild(main);
+          li.appendChild(perPerson);
+          historyList.appendChild(li);
+        });
+      }
+
+      billInput.addEventListener("input", () => {
+        touched.bill = true;
+        updateSplitter();
+      });
+
+      billInput.addEventListener("blur", () => {
+        touched.bill = true;
+        updateSplitter();
+      });
+
+      tipButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          touched.tip = true;
+          customTipInput.value = btn.dataset.tip;
+          syncTipButtons(Number(btn.dataset.tip));
+          updateSplitter();
+        });
+      });
+
+      customTipInput.addEventListener("input", () => {
+        touched.tip = true;
+        const val = Number(customTipInput.value);
+        syncTipButtons(Number.isFinite(val) ? val : NaN);
+        updateSplitter();
+      });
+
+      peopleInput.addEventListener("input", () => {
+        touched.people = true;
+        updateSplitter();
+      });
+
+      peopleInput.addEventListener("blur", () => {
+        touched.people = true;
+        updateSplitter();
+      });
+
+      peopleMinusBtn.addEventListener("click", () => {
+        touched.people = true;
+        const current = parseInt(peopleInput.value, 10);
+        const next = Number.isFinite(current) && current > 1 ? current - 1 : 1;
+        peopleInput.value = String(next);
+        updateSplitter();
+      });
+
+      peoplePlusBtn.addEventListener("click", () => {
+        touched.people = true;
+        const current = parseInt(peopleInput.value, 10);
+        const next = Number.isFinite(current) && current >= 1 ? current + 1 : 1;
+        peopleInput.value = String(next);
+        updateSplitter();
+      });
+
+      splitterForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        touched.bill = true;
+        touched.tip = true;
+        touched.people = true;
+
+        const result = updateSplitter();
+        if (!result.isValid) {
+          if (result.errors.billMsg) billInput.focus();
+          else if (result.errors.tipMsg) customTipInput.focus();
+          else if (result.errors.peopleMsg) peopleInput.focus();
+          return;
+        }
+
+        const now = new Date().toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+
+        const items = loadHistory();
+        items.unshift({
+          bill: result.bill,
+          tipPercent: result.tipPercent,
+          people: result.people,
+          perPerson: result.perPerson,
+          time: now,
+        });
+
+        saveHistory(items.slice(0, 20));
+        renderHistory();
+      });
+
+      clearHistoryBtn.addEventListener("click", () => {
+        saveHistory([]);
+        renderHistory();
+      });
+
+      updateSplitter();
+      renderHistory();
+
+      // --- Freelance Invoice & Tax Calculator ---
+      const QUOTES_STORAGE_KEY = "freelance-quotes-v1";
+      const invoiceForm = document.getElementById("invoice-form");
+      const quoteClientInput = document.getElementById("quote-client");
+      const billingBtns = document.querySelectorAll(".billing-btn");
+      const hourlyFields = document.getElementById("hourly-fields");
+      const fixedFields = document.getElementById("fixed-fields");
+
+      const quoteHoursInput = document.getElementById("quote-hours");
+      const hoursWrap = document.getElementById("hours-wrap");
+      const quoteRateInput = document.getElementById("quote-rate");
+      const rateWrap = document.getElementById("rate-wrap");
+      const quoteFixedInput = document.getElementById("quote-fixed-fee");
+      const fixedWrap = document.getElementById("fixed-wrap");
+      const invoiceFeeError = document.getElementById("invoice-fee-error");
+
+      const quoteDiscountInput = document.getElementById("quote-discount");
+      const discountWrap = document.getElementById("discount-wrap");
+      const quoteTaxInput = document.getElementById("quote-tax");
+      const taxWrap = document.getElementById("tax-wrap");
+      const invoiceRatesError = document.getElementById("invoice-rates-error");
+
+      const invoiceSubtotalEl = document.getElementById("invoice-subtotal");
+      const invoiceDiscountEl = document.getElementById("invoice-discount");
+      const invoiceTaxEl = document.getElementById("invoice-tax");
+      const invoiceTotalEl = document.getElementById("invoice-total");
+
+      const copySummaryBtn = document.getElementById("copy-summary-btn");
+      const quotesList = document.getElementById("quotes-list");
+      const quotesEmpty = document.getElementById("quotes-empty");
+      const clearQuotesBtn = document.getElementById("clear-quotes-btn");
+
+      let billingMode = "hourly";
+      const quoteTouched = { fee: false, rates: false };
+      let copyResetTimer = null;
+
+      function setBillingMode(mode) {
+        billingMode = mode;
+        const isHourly = mode === "hourly";
+        billingBtns.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.billing === mode));
+        });
+        hourlyFields.hidden = !isHourly;
+        fixedFields.hidden = isHourly;
+        updateInvoice();
+      }
+
+      function validateInvoiceInputs() {
+        let feeMsg = "";
+        let hoursErr = false;
+        let rateErr = false;
+        let fixedErr = false;
+        let subtotal = 0;
+
+        if (billingMode === "hourly") {
+          const rawHours = quoteHoursInput.value.trim();
+          const rawRate = quoteRateInput.value.trim();
+          const hours = rawHours === "" ? 0 : Number(rawHours);
+          const rate = rawRate === "" ? 0 : Number(rawRate);
+
+          if (rawHours !== "" && (!Number.isFinite(hours) || hours < 0)) {
+            feeMsg = "Hours cannot be negative. Please enter 0 or more.";
+            hoursErr = true;
+          } else if (rawRate !== "" && (!Number.isFinite(rate) || rate < 0)) {
+            feeMsg = "Hourly rate cannot be negative. Please enter $0 or more.";
+            rateErr = true;
+          } else if (rawHours === "" && rawRate === "") {
+            feeMsg = "Please enter hours and hourly rate.";
+            hoursErr = true;
+            rateErr = true;
+          } else {
+            subtotal = hours * rate;
+          }
+        } else {
+          const rawFixed = quoteFixedInput.value.trim();
+          const fixedFee = rawFixed === "" ? 0 : Number(rawFixed);
+          if (rawFixed !== "" && (!Number.isFinite(fixedFee) || fixedFee < 0)) {
+            feeMsg = "Fixed project fee cannot be negative. Please enter $0 or more.";
+            fixedErr = true;
+          } else if (rawFixed === "") {
+            feeMsg = "Please enter a fixed project fee.";
+            fixedErr = true;
+          } else {
+            subtotal = fixedFee;
+          }
+        }
+
+        const rawDiscount = quoteDiscountInput.value.trim();
+        const discountPercent = rawDiscount === "" ? 0 : Number(rawDiscount);
+        const rawTax = quoteTaxInput.value.trim();
+        const taxPercent = rawTax === "" ? 0 : Number(rawTax);
+
+        let ratesMsg = "";
+        let discountErr = false;
+        let taxErr = false;
+
+        if (rawDiscount !== "" && (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100)) {
+          ratesMsg = "Discount must be between 0% and 100%.";
+          discountErr = true;
+        } else if (rawTax !== "" && (!Number.isFinite(taxPercent) || taxPercent < 0 || taxPercent > 50)) {
+          ratesMsg = "Tax rate must be between 0% and 50%.";
+          taxErr = true;
+        }
+
+        return {
+          isValid: !feeMsg && !ratesMsg,
+          subtotal,
+          discountPercent,
+          taxPercent,
+          errors: { feeMsg, ratesMsg, hoursErr, rateErr, fixedErr, discountErr, taxErr },
+        };
+      }
+
+      function updateInvoice() {
+        const state = validateInvoiceInputs();
+        const { errors } = state;
+
+        hoursWrap.classList.toggle("has-error", quoteTouched.fee && errors.hoursErr);
+        rateWrap.classList.toggle("has-error", quoteTouched.fee && errors.rateErr);
+        fixedWrap.classList.toggle("has-error", quoteTouched.fee && errors.fixedErr);
+        if (quoteTouched.fee && errors.feeMsg) {
+          invoiceFeeError.textContent = errors.feeMsg;
+          invoiceFeeError.hidden = false;
+        } else {
+          invoiceFeeError.textContent = "";
+          invoiceFeeError.hidden = true;
+        }
+
+        discountWrap.classList.toggle("has-error", quoteTouched.rates && errors.discountErr);
+        taxWrap.classList.toggle("has-error", quoteTouched.rates && errors.taxErr);
+        if (quoteTouched.rates && errors.ratesMsg) {
+          invoiceRatesError.textContent = errors.ratesMsg;
+          invoiceRatesError.hidden = false;
+        } else {
+          invoiceRatesError.textContent = "";
+          invoiceRatesError.hidden = true;
+        }
+
+        if (!state.isValid) {
+          invoiceSubtotalEl.textContent = "—";
+          invoiceDiscountEl.textContent = "—";
+          invoiceTaxEl.textContent = "—";
+          invoiceTotalEl.textContent = "—";
+          return state;
+        }
+
+        const discountAmount = state.subtotal * (state.discountPercent / 100);
+        const taxableAmount = state.subtotal - discountAmount;
+        const taxAmount = taxableAmount * (state.taxPercent / 100);
+        const total = taxableAmount + taxAmount;
+
+        invoiceSubtotalEl.textContent = formatCurrency(state.subtotal);
+        invoiceDiscountEl.textContent = `-${formatCurrency(discountAmount)}`;
+        invoiceTaxEl.textContent = formatCurrency(taxAmount);
+        invoiceTotalEl.textContent = formatCurrency(total);
+
+        return {
+          ...state,
+          discountAmount,
+          taxAmount,
+          total,
+        };
+      }
+
+      function buildSummaryText(result) {
+        const clientName = quoteClientInput.value.trim();
+        const lines = [];
+        lines.push(clientName ? `Invoice Quote: ${clientName}` : "Invoice Quote");
+        if (billingMode === "hourly") {
+          const h = Number(quoteHoursInput.value.trim() || 0);
+          const r = Number(quoteRateInput.value.trim() || 0);
+          lines.push(`Billing: ${h} hrs x ${formatCurrency(r)}/hr`);
+        } else {
+          lines.push(`Billing: Fixed Project Fee`);
+        }
+        lines.push(`Subtotal: ${formatCurrency(result.subtotal)}`);
+        lines.push(`Discount (${result.discountPercent}%): -${formatCurrency(result.discountAmount)}`);
+        lines.push(`Tax (${result.taxPercent}%): ${formatCurrency(result.taxAmount)}`);
+        lines.push(`Final Invoice Total: ${formatCurrency(result.total)}`);
+        return lines.join("\n");
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+
+      function loadQuotes() {
+        try {
+          const raw = localStorage.getItem(QUOTES_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveQuotes(items) {
+        try {
+          localStorage.setItem(QUOTES_STORAGE_KEY, JSON.stringify(items));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function renderQuotes() {
+        const items = loadQuotes();
+        quotesList.textContent = "";
+
+        const hasItems = items.length > 0;
+        quotesEmpty.hidden = hasItems;
+        clearQuotesBtn.disabled = !hasItems;
+
+        items.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "history-item";
+
+          const main = document.createElement("div");
+          main.className = "history-item-main";
+
+          const meta = document.createElement("span");
+          meta.className = "history-item-meta";
+          const label = item.client ? item.client : "Untitled Quote";
+          meta.textContent = `${label} · ${item.modeLabel}`;
+
+          const sub = document.createElement("span");
+          sub.className = "history-item-time";
+          sub.textContent = `Sub ${formatCurrency(item.subtotal)} · Disc ${item.discountPercent}% · Tax ${item.taxPercent}% · ${item.time}`;
+
+          main.appendChild(meta);
+          main.appendChild(sub);
+
+          const totalEl = document.createElement("span");
+          totalEl.className = "history-item-per-person";
+          totalEl.textContent = formatCurrency(item.total);
+
+          li.appendChild(main);
+          li.appendChild(totalEl);
+          quotesList.appendChild(li);
+        });
+      }
+
+      billingBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setBillingMode(btn.dataset.billing));
+      });
+
+      [quoteHoursInput, quoteRateInput, quoteFixedInput].forEach((input) => {
+        input.addEventListener("input", () => {
+          quoteTouched.fee = true;
+          updateInvoice();
+        });
+        input.addEventListener("blur", () => {
+          quoteTouched.fee = true;
+          updateInvoice();
+        });
+      });
+
+      [quoteDiscountInput, quoteTaxInput].forEach((input) => {
+        input.addEventListener("input", () => {
+          quoteTouched.rates = true;
+          updateInvoice();
+        });
+        input.addEventListener("blur", () => {
+          quoteTouched.rates = true;
+          updateInvoice();
+        });
+      });
+
+      copySummaryBtn.addEventListener("click", async () => {
+        quoteTouched.fee = true;
+        quoteTouched.rates = true;
+        const result = updateInvoice();
+        if (!result.isValid) return;
+
+        try {
+          await copyTextToClipboard(buildSummaryText(result));
+          copySummaryBtn.textContent = "Copied!";
+          copySummaryBtn.classList.add("is-copied");
+          if (copyResetTimer) clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(() => {
+            copySummaryBtn.textContent = "Copy Summary";
+            copySummaryBtn.classList.remove("is-copied");
+          }, 1800);
+        } catch {
+          // Clipboard permission denied
+        }
+      });
+
+      invoiceForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        quoteTouched.fee = true;
+        quoteTouched.rates = true;
+        const result = updateInvoice();
+        if (!result.isValid) {
+          if (result.errors.hoursErr) quoteHoursInput.focus();
+          else if (result.errors.rateErr) quoteRateInput.focus();
+          else if (result.errors.fixedErr) quoteFixedInput.focus();
+          else if (result.errors.discountErr) quoteDiscountInput.focus();
+          else if (result.errors.taxErr) quoteTaxInput.focus();
+          return;
+        }
+
+        const now = new Date().toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+
+        const modeLabel = billingMode === "hourly"
+          ? `${Number(quoteHoursInput.value.trim() || 0)}h × ${formatCurrency(Number(quoteRateInput.value.trim() || 0))}`
+          : "Fixed Fee";
+
+        const items = loadQuotes();
+        items.unshift({
+          client: quoteClientInput.value.trim(),
+          modeLabel,
+          subtotal: result.subtotal,
+          discountPercent: result.discountPercent,
+          taxPercent: result.taxPercent,
+          total: result.total,
+          time: now,
+        });
+
+        saveQuotes(items.slice(0, 20));
+        renderQuotes();
+      });
+
+      clearQuotesBtn.addEventListener("click", () => {
+        saveQuotes([]);
+        renderQuotes();
+      });
+
+      updateInvoice();
+      renderQuotes();
+  </script>
+</body>
+
+</html>

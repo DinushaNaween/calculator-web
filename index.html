@@ -83,7 +83,7 @@
 
     .mode-tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       background: var(--bg);
       padding: 4px;
@@ -93,22 +93,13 @@
 
     .mode-tab {
       min-height: 44px;
-      min-width: 0;
       border: none;
       border-radius: 8px;
       background: transparent;
       color: var(--muted);
-      font-size: 0.68rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      line-height: 1.2;
-      padding: 6px 2px;
-    }
-
-    @media (min-width: 440px) {
-      .mode-tab {
-        font-size: 0.76rem;
-        padding: 8px 4px;
-      }
+      padding: 8px 4px;
     }
 
     .mode-tab:hover {
@@ -745,55 +736,12 @@
         font-weight: 600;
         color: var(--text);
       }
-
-      /* Logic Gates Truth Tables */
-      .truth-table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        overflow: hidden;
-        font-size: 0.8rem;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .truth-table th,
-      .truth-table td {
-        padding: 5px 8px;
-        text-align: center;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .truth-table th {
-        background: var(--bg);
-        color: var(--muted);
-        font-weight: 700;
-        font-size: 0.75rem;
-        letter-spacing: 0.03em;
-      }
-
-      .truth-table tbody tr:last-child td {
-        border-bottom: none;
-      }
-
-      .truth-table td {
-        color: var(--text);
-        font-weight: 500;
-      }
-
-      .truth-table td.is-high {
-        background: #dcfce7;
-        color: #166534;
-        font-weight: 700;
-      }
   </style>
 </head>
 
 <body>
   <div class="app-shell">
-    <main class="calculator" aria-label="Freelance Invoice Calculator, Bill Splitter, Standard Calculator, Graphs, and Logic Gates">
+    <main class="calculator" aria-label="Freelance Invoice Calculator, Bill Splitter, and Standard Calculator">
       <div class="calc-header">
         <span class="calc-title" id="app-mode-title">Invoice &amp; Tax Quote</span>
       </div>
@@ -807,8 +755,6 @@
           aria-controls="calculator-panel" data-mode="calculator">Calculator</button>
         <button type="button" class="mode-tab" id="tab-graphs" role="tab" aria-selected="false"
           aria-controls="graphs-panel" data-mode="graphs">Graphs</button>
-        <button type="button" class="mode-tab" id="tab-logic-gates" role="tab" aria-selected="false"
-          aria-controls="logic-gates-panel" data-mode="logic-gates">Logic Gates</button>
       </div>
 
       <section id="invoice-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-invoice">
@@ -1138,247 +1084,6 @@
             </div>
             <p class="graph-desc">A smooth, repeating wave that oscillates between <strong>+1</strong> and <strong>−1</strong>, modeling cycles and sound.</p>
             <p class="graph-example">Example: y = sin(x)</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="logic-gates-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-logic-gates" hidden>
-        <p class="graphs-intro">
-          Learn the 6 fundamental digital logic gates and how binary inputs <strong>0</strong> (OFF / False) and <strong>1</strong> (ON / True) combine to produce an output.
-        </p>
-
-        <div class="graphs-grid">
-          <article class="graph-card">
-            <div class="graph-card-header">
-              <h2 class="graph-card-title">AND Gate</h2>
-              <span class="graph-equation">Y = A · B</span>
-            </div>
-            <div class="graph-svg-wrap">
-              <svg viewBox="0 0 240 120" role="img" aria-label="AND gate symbol with inputs A and B and output Y">
-                <g stroke="#94a3b8" stroke-width="2" stroke-linecap="round">
-                  <line x1="36" y1="42" x2="80" y2="42" />
-                  <line x1="36" y1="78" x2="80" y2="78" />
-                  <line x1="156" y1="60" x2="204" y2="60" />
-                </g>
-                <path d="M 80 26 L 122 26 A 34 34 0 0 1 122 94 L 80 94 Z" fill="#ffffff" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" />
-                <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#64748b">
-                  <text x="20" y="46">A</text>
-                  <text x="20" y="82">B</text>
-                  <text x="210" y="64">Y</text>
-                </g>
-              </svg>
-            </div>
-            <table class="truth-table">
-              <thead>
-                <tr>
-                  <th scope="col">A</th>
-                  <th scope="col">B</th>
-                  <th scope="col">Y</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>0</td><td>0</td><td>0</td></tr>
-                <tr><td>0</td><td>1</td><td>0</td></tr>
-                <tr><td>1</td><td>0</td><td>0</td></tr>
-                <tr><td>1</td><td>1</td><td class="is-high">1</td></tr>
-              </tbody>
-            </table>
-            <p class="graph-desc">Outputs <strong>1</strong> only when all inputs are <strong>1</strong>.</p>
-            <p class="graph-example">Example: Two-key safety switch — both keys must be turned to start.</p>
-          </article>
-
-          <article class="graph-card">
-            <div class="graph-card-header">
-              <h2 class="graph-card-title">OR Gate</h2>
-              <span class="graph-equation">Y = A + B</span>
-            </div>
-            <div class="graph-svg-wrap">
-              <svg viewBox="0 0 240 120" role="img" aria-label="OR gate symbol with inputs A and B and output Y">
-                <g stroke="#94a3b8" stroke-width="2" stroke-linecap="round">
-                  <line x1="36" y1="42" x2="86" y2="42" />
-                  <line x1="36" y1="78" x2="86" y2="78" />
-                  <line x1="160" y1="60" x2="204" y2="60" />
-                </g>
-                <path d="M 76 26 Q 98 60 76 94 L 106 94 Q 140 94 160 60 Q 140 26 106 26 Z" fill="#ffffff" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round" />
-                <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#64748b">
-                  <text x="20" y="46">A</text>
-                  <text x="20" y="82">B</text>
-                  <text x="210" y="64">Y</text>
-                </g>
-              </svg>
-            </div>
-            <table class="truth-table">
-              <thead>
-                <tr>
-                  <th scope="col">A</th>
-                  <th scope="col">B</th>
-                  <th scope="col">Y</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>0</td><td>0</td><td>0</td></tr>
-                <tr><td>0</td><td>1</td><td class="is-high">1</td></tr>
-                <tr><td>1</td><td>0</td><td class="is-high">1</td></tr>
-                <tr><td>1</td><td>1</td><td class="is-high">1</td></tr>
-              </tbody>
-            </table>
-            <p class="graph-desc">Outputs <strong>1</strong> if at least one input is <strong>1</strong>.</p>
-            <p class="graph-example">Example: Doorbell with front and back buttons — pressing either rings.</p>
-          </article>
-
-          <article class="graph-card">
-            <div class="graph-card-header">
-              <h2 class="graph-card-title">NOT Gate</h2>
-              <span class="graph-equation">Y = ¬A</span>
-            </div>
-            <div class="graph-svg-wrap">
-              <svg viewBox="0 0 240 120" role="img" aria-label="NOT gate inverter symbol with input A and output Y">
-                <g stroke="#94a3b8" stroke-width="2" stroke-linecap="round">
-                  <line x1="36" y1="60" x2="84" y2="60" />
-                  <line x1="161" y1="60" x2="204" y2="60" />
-                </g>
-                <path d="M 84 26 L 146 60 L 84 94 Z" fill="#ffffff" stroke="#059669" stroke-width="3" stroke-linejoin="round" />
-                <circle cx="154" cy="60" r="7" fill="#ffffff" stroke="#059669" stroke-width="3" />
-                <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#64748b">
-                  <text x="20" y="64">A</text>
-                  <text x="210" y="64">Y</text>
-                </g>
-              </svg>
-            </div>
-            <table class="truth-table">
-              <thead>
-                <tr>
-                  <th scope="col">A</th>
-                  <th scope="col">Y</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>0</td><td class="is-high">1</td></tr>
-                <tr><td>1</td><td>0</td></tr>
-              </tbody>
-            </table>
-            <p class="graph-desc">Flips the single input — outputs <strong>1</strong> when the input is <strong>0</strong>, and <strong>0</strong> when <strong>1</strong>.</p>
-            <p class="graph-example">Example: Automatic night light — turns ON when daylight is 0.</p>
-          </article>
-
-          <article class="graph-card">
-            <div class="graph-card-header">
-              <h2 class="graph-card-title">NAND Gate</h2>
-              <span class="graph-equation">Y = ¬(A · B)</span>
-            </div>
-            <div class="graph-svg-wrap">
-              <svg viewBox="0 0 240 120" role="img" aria-label="NAND gate symbol with inputs A and B and output Y">
-                <g stroke="#94a3b8" stroke-width="2" stroke-linecap="round">
-                  <line x1="36" y1="42" x2="76" y2="42" />
-                  <line x1="36" y1="78" x2="76" y2="78" />
-                  <line x1="165" y1="60" x2="204" y2="60" />
-                </g>
-                <path d="M 76 26 L 116 26 A 34 34 0 0 1 116 94 L 76 94 Z" fill="#ffffff" stroke="#d97706" stroke-width="3" stroke-linejoin="round" />
-                <circle cx="158" cy="60" r="7" fill="#ffffff" stroke="#d97706" stroke-width="3" />
-                <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#64748b">
-                  <text x="20" y="46">A</text>
-                  <text x="20" y="82">B</text>
-                  <text x="210" y="64">Y</text>
-                </g>
-              </svg>
-            </div>
-            <table class="truth-table">
-              <thead>
-                <tr>
-                  <th scope="col">A</th>
-                  <th scope="col">B</th>
-                  <th scope="col">Y</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>0</td><td>0</td><td class="is-high">1</td></tr>
-                <tr><td>0</td><td>1</td><td class="is-high">1</td></tr>
-                <tr><td>1</td><td>0</td><td class="is-high">1</td></tr>
-                <tr><td>1</td><td>1</td><td>0</td></tr>
-              </tbody>
-            </table>
-            <p class="graph-desc">Opposite of AND — outputs <strong>0</strong> only when all inputs are <strong>1</strong>.</p>
-            <p class="graph-example">Example: Low-battery warning stays OFF only when both main &amp; backup power are OK.</p>
-          </article>
-
-          <article class="graph-card">
-            <div class="graph-card-header">
-              <h2 class="graph-card-title">NOR Gate</h2>
-              <span class="graph-equation">Y = ¬(A + B)</span>
-            </div>
-            <div class="graph-svg-wrap">
-              <svg viewBox="0 0 240 120" role="img" aria-label="NOR gate symbol with inputs A and B and output Y">
-                <g stroke="#94a3b8" stroke-width="2" stroke-linecap="round">
-                  <line x1="36" y1="42" x2="82" y2="42" />
-                  <line x1="36" y1="78" x2="82" y2="78" />
-                  <line x1="167" y1="60" x2="204" y2="60" />
-                </g>
-                <path d="M 72 26 Q 94 60 72 94 L 102 94 Q 134 94 152 60 Q 134 26 102 26 Z" fill="#ffffff" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" />
-                <circle cx="160" cy="60" r="7" fill="#ffffff" stroke="#dc2626" stroke-width="3" />
-                <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#64748b">
-                  <text x="20" y="46">A</text>
-                  <text x="20" y="82">B</text>
-                  <text x="210" y="64">Y</text>
-                </g>
-              </svg>
-            </div>
-            <table class="truth-table">
-              <thead>
-                <tr>
-                  <th scope="col">A</th>
-                  <th scope="col">B</th>
-                  <th scope="col">Y</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>0</td><td>0</td><td class="is-high">1</td></tr>
-                <tr><td>0</td><td>1</td><td>0</td></tr>
-                <tr><td>1</td><td>0</td><td>0</td></tr>
-                <tr><td>1</td><td>1</td><td>0</td></tr>
-              </tbody>
-            </table>
-            <p class="graph-desc">Opposite of OR — outputs <strong>1</strong> only when all inputs are <strong>0</strong>.</p>
-            <p class="graph-example">Example: Alarm stays armed (1) only when every window and door sensor is closed (0).</p>
-          </article>
-
-          <article class="graph-card">
-            <div class="graph-card-header">
-              <h2 class="graph-card-title">XOR Gate</h2>
-              <span class="graph-equation">Y = A ⊕ B</span>
-            </div>
-            <div class="graph-svg-wrap">
-              <svg viewBox="0 0 240 120" role="img" aria-label="XOR gate symbol with inputs A and B and output Y">
-                <g stroke="#94a3b8" stroke-width="2" stroke-linecap="round">
-                  <line x1="36" y1="42" x2="88" y2="42" />
-                  <line x1="36" y1="78" x2="88" y2="78" />
-                  <line x1="164" y1="60" x2="204" y2="60" />
-                </g>
-                <path d="M 70 26 Q 92 60 70 94" fill="none" stroke="#0891b2" stroke-width="3" stroke-linecap="round" />
-                <path d="M 80 26 Q 102 60 80 94 L 110 94 Q 144 94 164 60 Q 144 26 110 26 Z" fill="#ffffff" stroke="#0891b2" stroke-width="3" stroke-linejoin="round" />
-                <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#64748b">
-                  <text x="20" y="46">A</text>
-                  <text x="20" y="82">B</text>
-                  <text x="210" y="64">Y</text>
-                </g>
-              </svg>
-            </div>
-            <table class="truth-table">
-              <thead>
-                <tr>
-                  <th scope="col">A</th>
-                  <th scope="col">B</th>
-                  <th scope="col">Y</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>0</td><td>0</td><td>0</td></tr>
-                <tr><td>0</td><td>1</td><td class="is-high">1</td></tr>
-                <tr><td>1</td><td>0</td><td class="is-high">1</td></tr>
-                <tr><td>1</td><td>1</td><td>0</td></tr>
-              </tbody>
-            </table>
-            <p class="graph-desc">Outputs <strong>1</strong> when the two inputs are different (<strong>0</strong> and <strong>1</strong>), and <strong>0</strong> when they match.</p>
-            <p class="graph-example">Example: Two-way hallway light switches — flipping either switch changes the light.</p>
           </article>
         </div>
       </section>
@@ -1824,7 +1529,6 @@
       const splitterPanel = document.getElementById("splitter-panel");
       const calculatorPanel = document.getElementById("calculator-panel");
       const graphsPanel = document.getElementById("graphs-panel");
-      const logicGatesPanel = document.getElementById("logic-gates-panel");
       const quotesCard = document.getElementById("quotes-card");
       const historyCard = document.getElementById("history-card");
       const calcHistoryCard = document.getElementById("calc-history-card");
@@ -1836,13 +1540,12 @@
         const isSplitter = mode === "splitter";
         const isCalculator = mode === "calculator";
         const isGraphs = mode === "graphs";
-        const isLogicGates = mode === "logic-gates";
 
         modeTabs.forEach((tab) => {
           tab.setAttribute("aria-selected", String(tab.dataset.mode === mode));
         });
 
-        appShell.classList.toggle("wide-mode", isGraphs || isLogicGates);
+        appShell.classList.toggle("wide-mode", isGraphs);
 
         invoicePanel.hidden = !isInvoice;
         quotesCard.hidden = !isInvoice;
@@ -1851,7 +1554,6 @@
         calculatorPanel.hidden = !isCalculator;
         calcHistoryCard.hidden = !isCalculator;
         graphsPanel.hidden = !isGraphs;
-        logicGatesPanel.hidden = !isLogicGates;
 
         if (isInvoice) {
           appModeTitle.textContent = "Invoice & Tax Quote";
@@ -1859,8 +1561,6 @@
           appModeTitle.textContent = "Team Lunch Splitter";
         } else if (isGraphs) {
           appModeTitle.textContent = "Mathematical Graphs";
-        } else if (isLogicGates) {
-          appModeTitle.textContent = "Logic Gates";
         } else {
           appModeTitle.textContent = "Day 6 Calculator";
         }
